@@ -21,6 +21,7 @@ The stations come live from [Radio Browser](https://www.radio-browser.info/), an
 
 - **Map**: a flat line map in two colours. Each station is a square: solid is on air, empty is not checked yet, small is off air. Drawn from [Natural Earth](https://www.naturalearthdata.com/) data that ships with the site, and moved by [Leaflet](https://leafletjs.com/) (`src/components/map/lineMap.ts`).
 - **Player**: play or pause, previous and next. Tap the station name for details, volume and the station website. HLS streams play through [hls.js](https://github.com/video-dev/hls.js) where the browser cannot play them. Lock screen and headset buttons work.
+- **Inside another website**: in a Google Sites page the app fits itself to the part of its frame that is on the screen, so the tabs show without a scroll. The map gives up the height (`src/lib/fitToView.ts`).
 - **Stations**: search by name, country, language or tag; recently played; all stations by country. What you played is kept in the browser under `radio-christian-v1`.
 - **About**: credits, settings, keyboard shortcuts and a Bible verse (King James Version, `src/lib/verses.ts`).
 - **Design rules**: one stylesheet, `src/index.css`. Two colours (white on green, `#007a2e`), 1 px lines, square corners, one typeface (Schibsted Grotesk, SIL OFL 1.1).
