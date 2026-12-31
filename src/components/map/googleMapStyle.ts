@@ -44,23 +44,23 @@ export function minZoomToAvoidHorizontalWorldRepeat(widthCssPx: number): number 
 export function getGoogleMapsScriptUrl(apiKey: string): string {
   const params = new URLSearchParams({
     key: apiKey,
-    callback: "initRadioKlassikMaps",
+    callback: "initRadioChristianMaps",
     v: "weekly",
   });
   return `https://maps.googleapis.com/maps/api/js?${params.toString()}`;
 }
 
-/** Mixes of --text (white) into --bg (red), as in index.css: 10 % is --fill, 45 % is --line. */
-export const SEA = "#e40a02";
-export const LAND = "#e7221b"; // 10 %
-const FAINT = "#eb4741"; // 25 %: roads, province lines
-export const LINE = "#f07874"; // 45 %: country borders
-export const NAME = "#f49d9a"; // 60 %: place names. 2.18:1 on the land, kept under the stations on purpose
+/** Mixes of --text (white) into --bg (green), as in index.css: 10 % is --fill, 45 % is --line. */
+export const SEA = "#007a2e";
+export const LAND = "#1a8743"; // 10 %
+const FAINT = "#409b62"; // 25 %: roads, province lines
+export const LINE = "#73b68c"; // 45 %: country borders
+export const NAME = "#99caab"; // 60 %: place names. 2.48:1 on the land, kept under the stations on purpose
 
 export const MAP_BACKGROUND = SEA;
 
 /**
- * A faint drawing under the stations: red sea, land one step off the red, pale lines and names.
+ * A faint drawing under the stations: green sea, land one step off the green, pale lines and names.
  * Only the station squares are full white. Google cannot stroke a coastline, so the land tint draws it.
  * No icons, no points of interest, no relief. JSON styles only work on a raster map.
  */

@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from "react";
 import logo from "../assets/logo.svg";
-import { getTopBarQuote } from "../lib/musicQuotes";
+import { getVerse } from "../lib/verses";
 import type { HealthView } from "../lib/streamHealth";
 import { healthView, useStore } from "../store/useStore";
 import { googleMapsConfig } from "./map/googleMapStyle";
@@ -61,7 +61,7 @@ export function AboutPage() {
   const setTuningSound = useStore((s) => s.setTuningSound);
   const showLegacyStreams = useStore((s) => s.showLegacyStreams);
   const setShowLegacyStreams = useStore((s) => s.setShowLegacyStreams);
-  const quote = getTopBarQuote();
+  const verse = getVerse();
 
   const counts = useMemo(() => {
     const n: Record<HealthView, number> = { ok: 0, unknown: 0, down: 0 };
@@ -76,28 +76,29 @@ export function AboutPage() {
       </header>
 
       <div className="stack">
-        <img src={logo} alt="Radio Klassik" width="96" height="96" />
+        <img src={logo} alt="Radio Christian" width="96" height="96" />
         <p>
-          A classical radio station explorer, built by a designer who loves classical music.
+          Christian radio stations from around the world, on a map: worship, gospel, hymns and the Word.
         </p>
         <p>
-          Made by{" "}
+          The app was designed by{" "}
           <a href="https://www.threads.com/@iwjong" target="_blank" rel="noreferrer">
             iwjong
           </a>
-          . This is a copy of{" "}
+          . This is a green edition of{" "}
           <a href="https://iwjong.github.io/radio-klassik/" target="_blank" rel="noreferrer">
             the original Radio Klassik
           </a>
-          , with a map that needs no Google key.
+          . Stations come from an open directory that anyone can add to, so a station here is
+          not an endorsement of what it teaches.
         </p>
       </div>
 
       <section className="section" aria-labelledby="check-title">
         <h2 id="check-title">Station check</h2>
         <p>
-          This browser opens each stream once to hear whether it answers. A stream that answers
-          counts as on air for a day. One that does not gets a small square, is marked off air, and is tried
+          This browser opens the 300 best-known streams once to hear whether they answer; the button
+          below does that for all of them. A stream that answers counts as on air for a day. One that does not gets a small square, is marked off air, and is tried
           again after six hours.
         </p>
         <dl className="facts num">
@@ -164,11 +165,11 @@ export function AboutPage() {
         </dl>
       </section>
 
-      <section className="section" aria-labelledby="quote-title">
-        <h2 id="quote-title">A line about music</h2>
+      <section className="section" aria-labelledby="verse-title">
+        <h2 id="verse-title">A verse</h2>
         <figure className="quote">
-          <blockquote>“{quote.text}”</blockquote>
-          <figcaption>{quote.author}</figcaption>
+          <blockquote>“{verse.text}”</blockquote>
+          <figcaption>{verse.reference} (KJV)</figcaption>
         </figure>
       </section>
 

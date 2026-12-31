@@ -26,7 +26,7 @@ export function getListeningPresentation(
     station.editorialDescription ||
     station.listeningMood ||
     countryLabel ||
-    "Curated classical stream";
+    "Christian radio";
 
   return {
     stateLabel: playbackStateLabel(status, station),

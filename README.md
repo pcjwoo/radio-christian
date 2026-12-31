@@ -1,60 +1,47 @@
-# Radio Klassik
+# Radio Christian
 
-Classical radio on a map: pick a station, stream via [Radio Browser](https://www.radio-browser.info/). Built with **Vite**, **React 19** and **TypeScript**. The interface is one phone-wide column, also on a desktop screen.
+Christian radio from around the world on a map: worship, gospel, hymns and the Word. Built with **Vite**, **React 19** and **TypeScript**. The interface is one phone-wide column, also on a desktop screen.
 
-**Live:** [https://pcjwoo.github.io/radio-klassik](https://pcjwoo.github.io/radio-klassik)
+**Live:** [https://pcjwoo.github.io/radio-christian](https://pcjwoo.github.io/radio-christian)
 
-**Original:** this is a copy of [iwjong/radio-klassik](https://github.com/iwjong/radio-klassik) by [iwjong](https://github.com/iwjong), used under its MIT license. The one addition is a map that needs no Google Maps key (`src/components/map/lineMap.ts`).
+**Original:** the app is made from [iwjong/radio-klassik](https://github.com/iwjong/radio-klassik) by [iwjong](https://github.com/iwjong), used under its MIT license. This edition is green, finds Christian stations, and has a map that needs no Google key.
+
+## Stations
+
+The stations come live from [Radio Browser](https://www.radio-browser.info/), an open directory that anyone can add to. New stations appear by themselves. A station in the app is not an endorsement of what it teaches.
+
+- **`src/lib/christianFilter.ts`** decides what is Christian radio, from the names and tags in many languages. To let a station in, add its name to `FAITH_NAMES`. To keep one out, add a word from its name to `UNWANTED`. The cases in `christianFilter.test.ts` show what each list is for.
+- **`SEARCHES`** in `src/lib/radioBrowser.ts` is what the app asks the directory for.
+- **`src/lib/curatedStations.ts`** holds the well-known stations: their name, a line about them and their place. `START_STATION_ID` is the station the app opens with the first time (CBS JOY4U, Seoul). After that it opens with the one heard last.
+- A station without a place in the directory is drawn in its state or country.
+- Only stations with a secure (https) stream are shown, because a secure page may not play the others. FEBC Korea is one that is missing for this reason.
+- When the app opens, the browser checks whether the 300 best-known streams answer. The button in About checks all of them.
 
 ## Features
 
-- **Map**: a flat line map (red sea, land one step off the red, pale borders and names, full white only for the stations) drawn with a Google Maps JSON style. Each station is a square. The selected one shows its name, and the composer and work when the stream sends them.
-- **Station check**: the browser opens every stream once and remembers the answer (`src/lib/streamHealth.ts`). A solid square is on air, an empty square is not checked yet, a small faint square is off air. Off-air stations lose their bold, are sorted last, and skipped by previous and next. An answer is kept for a day when the stream played and for six hours when it did not.
-- **Player**: a dock above the tab bar with play or pause, previous and next. Tap the station name for details, volume and the station website. HLS streams play through [hls.js](https://github.com/video-dev/hls.js) where the browser cannot play them. A stream that stays silent for 15 seconds is marked off air. Lock screen and headset buttons work through the Media Session API.
-- **Start station**: the app opens tuned to the station heard last. The first time, that is KBS Classic FM (`START_STATION_ID` in `src/lib/curatedStations.ts`). Where the browser wants a tap before sound, it waits on the play button.
-- **Tuning sound**: quiet filtered noise from [Tone.js](https://tonejs.github.io/) while a stream opens (`src/lib/tuner.ts`). It can be switched off in About.
-- **Stations**: search by name, country, code or tag; recently played; all stations by country. Recents and check results persist in `localStorage` under the Zustand key `radio-klassik-v1`.
-- **About**: credits and licences, settings (tuning sound, plain HTTP streams), a button to check all stations again, keyboard shortcuts, and a music quote.
-- **Design rules**: one stylesheet, `src/index.css`. Two colours (white on red), 1 px lines, square corners, one typeface (Schibsted Grotesk, SIL OFL 1.1), no shadows or gradients. Icons are [Phosphor](https://phosphoricons.com/).
-- **Logo**: a radio whose speaker is a globe, hatched in white on red (`src/assets/logo.svg`, shown in About). The home screen icons in `public/icons/` are renders of it. `public/favicon.svg` is the same radio in bold strokes, so it reads at 16 px.
+- **Map**: a flat line map in two colours. Each station is a square: solid is on air, empty is not checked yet, small is off air. Drawn from [Natural Earth](https://www.naturalearthdata.com/) data that ships with the site, and moved by [Leaflet](https://leafletjs.com/) (`src/components/map/lineMap.ts`).
+- **Player**: play or pause, previous and next. Tap the station name for details, volume and the station website. HLS streams play through [hls.js](https://github.com/video-dev/hls.js) where the browser cannot play them. Lock screen and headset buttons work.
+- **Stations**: search by name, country, language or tag; recently played; all stations by country. What you played is kept in the browser under `radio-christian-v1`.
+- **About**: credits, settings, keyboard shortcuts and a Bible verse (King James Version, `src/lib/verses.ts`).
+- **Design rules**: one stylesheet, `src/index.css`. Two colours (white on green, `#007a2e`), 1 px lines, square corners, one typeface (Schibsted Grotesk, SIL OFL 1.1).
 
-## Quick start
+## Work on it
 
 ```bash
 npm install
 npm run dev
 ```
 
-No key or account is needed. The map is drawn in the browser from [Natural Earth](https://www.naturalearthdata.com/) data (public domain) that ships with the site, and [Leaflet](https://leafletjs.com/) moves it.
-
-To use Google Maps instead, create **`.env.local`** in the repo root:
-
-```bash
-VITE_GOOGLE_MAPS_API_KEY=your-key-here
-```
-
-## Scripts
-
 | Command | Description |
 | ------- | ----------- |
-| `npm run dev` | Dev server (HMR) |
-| `npm run build` | Typecheck + production build → `dist/` |
-| `npm run preview` | Serve `dist/` locally |
+| `npm run dev` | Dev server |
+| `npm run build` | Typecheck and production build into `dist/` |
+| `npm run test` | Vitest |
 | `npm run lint` | ESLint |
 
-## Google Maps (optional)
+A push to `main` publishes the site through [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml). In Settings → Pages, set Source to **GitHub Actions** once.
 
-It adds roads, provinces and closer zoom. Enable **Maps JavaScript API**, set billing, and restrict the key to your origins if needed. Loader and map options live in `src/components/map/GoogleMapBackground.tsx` and `src/components/map/googleMapStyle.ts`. Optional: `VITE_GOOGLE_MAPS_MAP_ID` for a future vector / Advanced Marker setup.
-
-GitHub Pages deploys run from [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml), which reads the key from the `VITE_GOOGLE_MAPS_API_KEY` repo secret if there is one. In Settings → Pages, set Source to **GitHub Actions** once.
-
-## Station catalogue
-
-`src/lib/radioBrowser.ts` queries Radio Browser mirrors, scores classical signals, filters obvious non-classical noise, and prefers healthy HTTPS streams where possible.
-
-## Keyboard
-
-`Space` play/pause · `←` `→` station · `↑` `↓` volume · `/` or `S` search · `L` stations · `Escape` back to the map.
+To use Google Maps in place of the free map, set `VITE_GOOGLE_MAPS_API_KEY` in `.env.local` and as a repository secret.
 
 ## License
 

@@ -8,7 +8,7 @@ export interface StationMarkerVisual {
   secondLine?: string | null;
   /** The selected station: a larger square and a label that stays open. */
   active: boolean;
-  /** The selected station is playing: its label swaps white and red. */
+  /** The selected station is playing: its label swaps white and green. */
   playing: boolean;
   health: HealthView;
   zIndex: number;
@@ -99,7 +99,9 @@ export function createStationMapMarker(
     const projection = this.getProjection?.();
     if (!projection || !root) return;
     const pt = projection.fromLatLngToDivPixel?.(position);
-    if (pt == null || pt.x == null || pt.y == null) return;
+    // No pixel: too far outside the view to be worth drawing.
+    root.style.display = pt ? "" : "none";
+    if (!pt) return;
     root.style.left = `${pt.x}px`;
     root.style.top = `${pt.y}px`;
   };
@@ -119,10 +121,13 @@ export function createStationMapMarker(
 
   return {
     setPosition(latLngNext) {
+      if (latLngNext.lat === position.lat && latLngNext.lng === position.lng) return;
       position = latLngNext;
       overlay.draw.call(overlay);
     },
     setVisual(next) {
+      // Called for every station each time one of them is checked, so skip the ones that stay as they are.
+      if (isSameVisual(visual, next)) return;
       visual = next;
       syncDom();
     },
@@ -130,6 +135,17 @@ export function createStationMapMarker(
       overlay.setMap(null);
     },
   };
+}
+
+function isSameVisual(a: StationMarkerVisual, b: StationMarkerVisual): boolean {
+  return (
+    a.displayText === b.displayText &&
+    a.secondLine === b.secondLine &&
+    a.active === b.active &&
+    a.playing === b.playing &&
+    a.health === b.health &&
+    a.zIndex === b.zIndex
+  );
 }
 
 type GoogleOverlayMutable = {

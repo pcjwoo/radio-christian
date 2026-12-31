@@ -1,22 +1,22 @@
 /*
- * Radio Klassik design rules. Every screen uses only what is in this file.
+ * Radio Christian design rules. Every screen uses only what is in this file.
  * The grammar is the one Incipit uses (github.com/iwjong/incipit, src/lib/ui/tokens.css).
  *
- * COLOUR: two values, each with one job. The pair follows klim.co.nz's American Grotesk page.
- *   --bg     red     The whole app sits on it. It is also the sea on the map.
+ * COLOUR: two values, each with one job. The green sister of the red Radio Klassik and the blue Radio Jazz.
+ *   --bg     green   The whole app sits on it. It is also the sea on the map.
  *   --text   white   All text, all icons, all control borders, every station mark.
- *   Selected, pressed or playing = white and red swapped.
- *   White on red is 4.84:1, and 4.52:1 on --fill, so no text is ever paler than --text
- *   and the red is not made lighter.
+ *   Selected, pressed or playing = white and green swapped.
+ *   White on green is 5.49:1, and 4.57:1 on --fill, so no text is ever paler than --text
+ *   and the green is not made lighter.
  *   A station that is off air keeps the full white: its name drops to regular weight
  *   and its square gets small.
- *   --dim    white at 78 % on red (3.27:1): the small square of a station that is off air.
- *   --fill   white at 10 % on red: the row under the pointer.
+ *   --dim    white at 78 % on green (3.98:1): the small square of a station that is off air.
+ *   --fill   white at 10 % on green: the row under the pointer.
  *   The map is drawn faint so the stations stand apart: land is --fill, borders are --line,
  *   place names are white at 60 % (components/map/googleMapStyle.ts). Only the squares are full white.
  *
  * LINE: always 1 px.
- *   --line   white at 45 % on red. Dividers between rows, section rules, frames.
+ *   --line   white at 45 % on green. Dividers between rows, section rules, frames.
  *   --text   borders of things you can press or type into.
  *
  * TYPE: one family, two weights (400, 700), two sizes.
@@ -51,7 +51,7 @@
   color-scheme: dark;
 
   /* Colour. The map style in components/map/googleMapStyle.ts repeats --bg, --text and --line. */
-  --bg: #e40a02;
+  --bg: #007a2e;
   --text: #ffffff;
   --line: color-mix(in srgb, var(--text) 45%, var(--bg));
   --dim: color-mix(in srgb, var(--text) 78%, var(--bg));
@@ -319,6 +319,8 @@ kbd {
 /* A section opens with a rule and a heading. */
 .section {
   display: grid;
+  /* Not wider than the screen, however long a name in it is. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-content: start;
   margin-top: var(--space-10);
@@ -450,7 +452,7 @@ kbd {
   border-color: var(--line);
 }
 
-/* Pressed or playing: white and red swap. */
+/* Pressed or playing: white and green swap. */
 .btn-icon:active:not(:disabled),
 .btn-icon[aria-pressed="true"] {
   background: var(--text);
@@ -617,12 +619,22 @@ svg {
   white-space: nowrap;
 }
 
+/* A country in the list, which opens to its stations. */
+.country-row {
+  min-height: var(--tap);
+  padding-inline: var(--space-1);
+}
+
+.country-row + .rows {
+  padding-inline-start: var(--space-4);
+}
+
 /* Off air: the name loses its bold. A paler white would fall under 4.5:1. */
 .station-row[data-health="down"] strong {
   font-weight: var(--weight-regular);
 }
 
-/* The station that is selected: white and red swap. */
+/* The station that is selected: white and green swap. */
 .station-row[aria-current="true"] {
   background: var(--text);
   color: var(--bg);
@@ -735,7 +747,7 @@ svg {
   background: var(--bg);
 }
 
-/* Off air: smaller and fainter. --dim is 3.06:1 on the land. */
+/* Off air: smaller and fainter. --dim is 3.32:1 on the land. */
 .rk-mark[data-health="down"] .rk-mark__dot {
   width: 6px;
   height: 6px;
@@ -769,7 +781,7 @@ svg {
   display: block;
 }
 
-/* Playing: white and red swap. */
+/* Playing: white and green swap. */
 .rk-mark--playing .rk-mark__label {
   background: var(--text);
   color: var(--bg);

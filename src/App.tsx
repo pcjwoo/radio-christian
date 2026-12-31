@@ -6,11 +6,14 @@ import { TabBar, type Tab } from "./components/TabBar";
 import { useStore } from "./store/useStore";
 import { START_STATION_ID } from "./lib/curatedStations";
 import {
-  fetchClassicalStations,
+  fetchChristianStations,
   isAbortError,
   RadioBrowserError,
 } from "./lib/radioBrowser";
 import { probeAll } from "./lib/streamHealth";
+
+/** How many stations are checked when the app opens. */
+const AUTO_CHECK_COUNT = 300;
 
 const MapView = lazy(() =>
   import("./components/MapView").then((module) => ({
@@ -40,7 +43,7 @@ export default function App() {
 
     setLoading(true);
     setLoadError(null);
-    fetchClassicalStations({
+    fetchChristianStations({
       signal: controller.signal,
       includeLegacyStreams: showLegacyStreams,
     })
@@ -81,7 +84,9 @@ export default function App() {
     // On a data-saving connection the check runs only when the listener asks for it.
     if (connection?.saveData && checkRun === 0) return;
     const { health, currentStationId } = useStore.getState();
-    const targets = stations
+    // The list opens with the best-known stations. Checking all of the thousands unasked would
+    // cost a phone minutes and data, so that waits for the button in About.
+    const targets = (checkRun === 0 ? stations.slice(0, AUTO_CHECK_COUNT) : stations)
       .filter((s) => !health[s.id] && s.id !== currentStationId)
       .map(({ id, url, hls }) => ({ id, url, hls }));
     if (targets.length === 0) return;
@@ -139,7 +144,7 @@ export default function App() {
               <h2>{loadError ? "Could not load the stations" : "No stations found"}</h2>
               <p>
                 {loadError ??
-                  "Radio Browser answered, but no station passed the classical filter."}
+                  "Radio Browser answered, but no station passed the Christian filter."}
               </p>
               <div className="actions" style={{ justifyContent: "center" }}>
                 <button type="button" className="btn" onClick={() => location.reload()}>

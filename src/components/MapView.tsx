@@ -37,7 +37,7 @@ export function MapView({ hidden = false }: { hidden?: boolean }) {
         <h1 className="brand">
           {/* Decorative: the name beside it says what the app is. */}
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="28" height="28" />
-          Radio Klassik
+          Radio Christian
         </h1>
         <span className="num" role="status">
           {status}

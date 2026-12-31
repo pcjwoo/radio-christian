@@ -1,3 +1,5 @@
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretUp } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { useMemo, useState } from "react";
 import { countryName } from "../lib/geo";
 import type { HealthEntry, HealthView } from "../lib/streamHealth";
@@ -20,6 +22,8 @@ export function StationsPage() {
   const currentId = useStore((s) => s.currentStationId);
   const selectStation = useStore((s) => s.selectStation);
   const [query, setQuery] = useState("");
+  // Thousands of stations: a country opens when it is tapped.
+  const [openCountry, setOpenCountry] = useState<string | null>(null);
 
   const searching = query.trim() !== "";
 
@@ -78,7 +82,7 @@ export function StationsPage() {
       </header>
 
       <div className="field-group">
-        <label htmlFor="station-search">Search by name, country or tag</label>
+        <label htmlFor="station-search">Search by name, country, language or tag</label>
         <input
           id="station-search"
           className="field"
@@ -112,19 +116,36 @@ export function StationsPage() {
               {rows(recentStations)}
             </section>
           )}
-          {byCountry.map(({ country, list }, index) => (
-            <section
-              key={country}
-              className={index === 0 && recentStations.length === 0 ? "section first" : "section"}
-              aria-label={country}
-            >
-              <h2>
-                <span>{country}</span>
-                <span className="num">{list.length}</span>
-              </h2>
-              {rows(list)}
-            </section>
-          ))}
+          <section
+            className={recentStations.length === 0 ? "section first" : "section"}
+            aria-labelledby="countries-title"
+          >
+            <h2 id="countries-title">Countries</h2>
+            <ul className="rows">
+              {byCountry.map(({ country, list }) => {
+                const isOpen = country === openCountry;
+                return (
+                  <li key={country}>
+                    <button
+                      type="button"
+                      className="row station-row country-row"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenCountry(isOpen ? null : country)}
+                    >
+                      <strong className="grow truncate">{country}</strong>
+                      <span className="num">{list.length}</span>
+                      {isOpen ? (
+                        <CaretUp size={14} weight="bold" aria-hidden="true" />
+                      ) : (
+                        <CaretDown size={14} weight="bold" aria-hidden="true" />
+                      )}
+                    </button>
+                    {isOpen && rows(list)}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </>
       )}
     </main>
@@ -173,6 +194,7 @@ function scoreStation(s: Station, tokens: string[]): number {
   const name = s.name.toLowerCase();
   const country = s.country.toLowerCase();
   const tags = s.tags.join(" ").toLowerCase();
+  const language = s.language.toLowerCase();
   let score = 0;
   for (const t of tokens) {
     let local = 0;
@@ -180,6 +202,7 @@ function scoreStation(s: Station, tokens: string[]): number {
     else if (name.includes(t)) local += 20;
     if (country.includes(t)) local += 12;
     if (s.countryCode.toLowerCase() === t) local += 30;
+    if (language.includes(t)) local += 12;
     if (tags.includes(t)) local += 6;
     if (local === 0) return 0;
     score += local;

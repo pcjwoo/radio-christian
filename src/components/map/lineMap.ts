@@ -272,6 +272,15 @@ class LineMap implements GoogleMapInstance {
     return this.map.project(near, zoom).subtract(origin);
   }
 
+  /** The same, or null for a place more than one view away: thousands of squares are slow to drag. */
+  toNearPixel(latLng: GoogleLatLngLiteral): L.Point | null {
+    const pixel = this.toPixel(latLng);
+    const size = this.map.getSize();
+    const fromMiddle = pixel.subtract(this.toPixel(this.zoomingTo?.center ?? this.map.getCenter()));
+    const isNear = Math.abs(fromMiddle.x) < size.x * 1.5 && Math.abs(fromMiddle.y) < size.y * 1.5;
+    return isNear ? pixel : null;
+  }
+
   private redraw() {
     for (const overlay of this.overlays) overlay.draw();
     for (const { el, at } of this.shownNames) {
@@ -332,7 +341,7 @@ class LineOverlay {
 
   getProjection() {
     const host = this.host;
-    return host && { fromLatLngToDivPixel: (latLng: GoogleLatLngLiteral) => host.toPixel(latLng) };
+    return host && { fromLatLngToDivPixel: (latLng: GoogleLatLngLiteral) => host.toNearPixel(latLng) };
   }
 
   setMap(map: LineMap | null) {

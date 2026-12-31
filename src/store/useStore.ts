@@ -99,7 +99,7 @@ export const useStore = create<State>()(
       },
     }),
     {
-      name: "radio-klassik-v1",
+      name: "radio-christian-v1",
       partialize: (s): PersistedState => ({
         recent: s.recent,
         volume: s.volume,
